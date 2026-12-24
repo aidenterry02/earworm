@@ -1,0 +1,154 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/inter';
+@import '@fontsource-variable/jetbrains-mono';
+
+@theme {
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, 'SF Mono', Menlo, monospace;
+
+  --color-vinyl: #0e0e10;
+  --color-card: #18181b;
+  --color-raised: #222226;
+  --color-line: #27272a;
+  --color-edge: #3f3f46;
+  --color-ink: #f4f4f5;
+  --color-muted: #a1a1aa;
+  /* Amber means playing or selected. Ember means looping. */
+  --color-amber: #f59e0b;
+  --color-ember: #f2701d;
+
+  --animate-platter: platter 1.8s linear infinite;
+  @keyframes platter {
+    to {
+      transform: rotate(1turn);
+    }
+  }
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+    /* Pulling down at the top of a list would otherwise reload the app and stop the music. */
+    overscroll-behavior: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    @apply bg-vinyl font-sans text-sm text-ink antialiased;
+  }
+  button:not(:disabled),
+  summary,
+  select {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-amber);
+    outline-offset: 2px;
+  }
+  ::selection {
+    background: var(--color-amber);
+    color: var(--color-vinyl);
+  }
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-edge) transparent;
+  }
+}
+
+@layer components {
+  .field {
+    @apply w-full rounded-md border border-edge bg-vinyl px-3 py-2 text-sm text-ink placeholder:text-zinc-500 focus:border-amber focus:outline-none pointer-coarse:min-h-11 pointer-coarse:text-base;
+  }
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-md border border-edge px-3 py-2 text-sm font-medium whitespace-nowrap text-ink transition-colors hover:bg-raised disabled:cursor-not-allowed disabled:opacity-40 pointer-coarse:min-h-11;
+  }
+  .btn-primary {
+    @apply border-amber bg-amber text-vinyl hover:bg-amber-400;
+  }
+  .btn-quiet {
+    @apply border-transparent text-muted hover:text-ink;
+  }
+
+  /* A button with a line of explanation under its name. */
+  .choice {
+    @apply w-full flex-col items-start gap-0.5 px-4 py-2.5 text-left whitespace-normal;
+  }
+  /* A dialog that fills the screen on phones. Give it a width for larger screens. */
+  .sheet {
+    @apply m-auto max-h-[92dvh] overflow-hidden rounded-lg border border-edge bg-card p-0 text-ink shadow-2xl shadow-black open:flex open:flex-col max-md:m-0 max-md:h-dvh max-md:max-h-none max-md:w-full max-md:max-w-none max-md:rounded-none max-md:border-0;
+  }
+
+  /* Sliders: a thin track with a fader-cap thumb. --fill is the filled share. */
+  .fader {
+    @apply h-5 w-full cursor-pointer appearance-none bg-transparent;
+  }
+  .fader::-webkit-slider-runnable-track {
+    height: 3px;
+    border-radius: 2px;
+    background: linear-gradient(to right, var(--color-muted) var(--fill, 0%), var(--color-edge) var(--fill, 0%));
+  }
+  .fader::-moz-range-track {
+    height: 3px;
+    border-radius: 2px;
+    background: linear-gradient(to right, var(--color-muted) var(--fill, 0%), var(--color-edge) var(--fill, 0%));
+  }
+  .fader::-webkit-slider-thumb {
+    appearance: none;
+    width: 8px;
+    height: 16px;
+    margin-top: -6.5px;
+    border-radius: 2px;
+    background: var(--color-ink);
+  }
+  .fader::-moz-range-thumb {
+    width: 8px;
+    height: 16px;
+    border: 0;
+    border-radius: 2px;
+    background: var(--color-ink);
+  }
+  /* Two of these sit on top of each other for a range, so only the thumbs take the pointer. */
+  .fader-pair {
+    @apply pointer-events-none absolute inset-0;
+  }
+  .fader-pair::-webkit-slider-runnable-track {
+    background: transparent;
+  }
+  .fader-pair::-moz-range-track {
+    background: transparent;
+  }
+  .fader-pair::-webkit-slider-thumb {
+    pointer-events: auto;
+  }
+  .fader-pair::-moz-range-thumb {
+    pointer-events: auto;
+  }
+  @media (pointer: coarse) {
+    .fader {
+      height: 2.75rem;
+    }
+    .fader::-webkit-slider-thumb {
+      width: 18px;
+      height: 28px;
+      margin-top: -12.5px;
+      border-radius: 4px;
+    }
+    .fader::-moz-range-thumb {
+      width: 18px;
+      height: 28px;
+      border-radius: 4px;
+    }
+  }
+}
+
+dialog::backdrop {
+  background: rgb(0 0 0 / 0.7);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation: none !important;
+    transition-duration: 0.01ms !important;
+  }
+}
